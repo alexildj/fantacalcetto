@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>FantaCalcetto</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { 
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        body { 
+            overscroll-behavior: none;
+            background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%);
+        }
+        
+        /* EXTREME Glassmorphism */
+        .glass-card {
+            background: linear-gradient(135deg, 
+                rgba(34, 197, 94, 0.3) 0%, 
+                rgba(16, 185, 129, 0.2) 50%,
+                rgba(5, 150, 105, 0.15) 100%);
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 
+                0 8px 32px rgba(34, 197, 94, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+        
+        .glass-hero {
+            background: linear-gradient(135deg, 
+                rgba(34, 197, 94, 0.4) 0%, 
+                rgba(16, 185, 129, 0.3) 50%,
+                rgba(5, 150, 105, 0.25) 100%);
+            backdrop-filter: blur(60px) saturate(200%);
+            -webkit-backdrop-filter: blur(60px) saturate(200%);
+            border: 3px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 
+                0 20px 60px rgba(34, 197, 94, 0.25),
+                0 0 0 1px rgba(255, 255, 255, 0.3),
+                inset 0 2px 4px rgba(255, 255, 255, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .glass-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* MEGA Typography - MOBILE OPTIMIZED */
+        .text-mega { 
+            font-size: 4rem; /* Ridotto da 6rem */
+            font-weight: 900; 
+            line-height: 0.9;
+            letter-spacing: -0.05em;
+            background: linear-gradient(135deg, #000 0%, #1a1a1a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .text-hero { 
+            font-size: 3rem; /* Ridotto da 4.5rem */
+            font-weight: 900; 
+            line-height: 0.95;
+            letter-spacing: -0.04em;
+        }
+        .text-huge { 
+            font-size: 2rem; /* Ridotto da 3rem */
+            font-weight: 800; 
+            line-height: 1;
+            letter-spacing: -0.03em;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 375px) {
+            .text-mega { font-size: 3.5rem; }
+            .text-hero { font-size: 2.5rem; }
+            .text-huge { font-size: 1.75rem; }
+        }
+        
+        /* Premium Animations */
+        .loading { animation: spin 1s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .fade-in-up { 
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeInUp { 
+            from { 
+                opacity: 0; 
+                transform: translateY(30px) scale(0.95); 
+            } 
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            } 
+        }
+        
+        .scale-in {
+            animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Premium Buttons - MOBILE OPTIMIZED */
+        .circle-btn {
+            width: 48px; /* Ridotto da 56px */
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            box-shadow: 
+                0 4px 16px rgba(0,0,0,0.08),
+                0 0 0 1px rgba(0,0,0,0.04);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+        }
+        .circle-btn:hover { 
+            transform: translateY(-2px) scale(1.05); 
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        .circle-btn:active { 
+            transform: translateY(0) scale(0.95); 
+        }
+        
+        /* Premium Cards - MOBILE OPTIMIZED */
+        .metric-card {
+            background: white;
+            border-radius: 24px; /* Ridotto da 28px */
+            box-shadow: 
+                0 4px 24px rgba(0,0,0,0.06),
+                0 0 0 1px rgba(0,0,0,0.04);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #22c55e 0%, #10b981 100%);
+            transform: scaleX(0);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .metric-card:hover::before {
+            transform: scaleX(1);
+        }
+        .metric-card:hover { 
+            transform: translateY(-2px) scale(1.01); /* Ridotto movimento */
+            box-shadow: 0 12px 40px rgba(34, 197, 94, 0.15);
+        }
+        .metric-card:active { 
+            transform: translateY(-1px) scale(1); 
+        }
+        
+        /* Advanced Mini Charts - MOBILE OPTIMIZED */
+        .mini-bar {
+            height: 32px; /* Ridotto da 40px */
+            background: linear-gradient(90deg, #22c55e 0%, #86efac 100%);
+            border-radius: 6px;
+            box-shadow: 
+                0 2px 8px rgba(34, 197, 94, 0.3),
+                inset 0 1px 0 rgba(255,255,255,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        .mini-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            to { left: 100%; }
+        }
+        
+        /* Premium Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 14px; /* Ridotto padding */
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        /* Black Pill Tabs */
+        .tab-black {
+            background: #000;
+            color: white;
+            font-weight: 700;
+            box-shadow: 
+                0 8px 24px rgba(0,0,0,0.25),
+                0 0 0 1px rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+        
+        /* Avatar with glow - MOBILE OPTIMIZED */
+        .avatar-glow {
+            box-shadow: 
+                0 0 0 3px rgba(34, 197, 94, 0.2), /* Ridotto da 4px */
+                0 0 16px rgba(34, 197, 94, 0.3); /* Ridotto da 20px */
+        }
+        
+        /* Alert Box */
+        .alert-premium {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #fbbf24;
+            box-shadow: 
+                0 8px 24px rgba(251, 191, 36, 0.2),
+                inset 0 1px 0 rgba(255,255,255,0.6);
+        }
+        
+        /* Player cards premium */
+        .player-card { 
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer; 
+            border: 2px solid #e5e7eb;
+            background: white;
+        }
+        .player-card:hover { 
+            border-color: #22c55e;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(34, 197, 94, 0.15);
+        }
+        .player-card.selected { 
+            border-color: #22c55e; 
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(16, 185, 129, 0.08) 100%);
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 12px 32px rgba(34, 197, 94, 0.25);
+        }
+        .player-card.captain { 
+            border-color: #fbbf24; 
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2) 0%, rgba(245, 158, 11, 0.12) 100%);
+            box-shadow: 0 12px 32px rgba(251, 191, 36, 0.25);
+        }
+        .captain-badge { 
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #78350f; 
+            font-weight: 800; 
+            padding: 6px 14px; 
+            border-radius: 16px; 
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+        }
+        
+        /* Dot indicators premium */
+        .dot-indicator {
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .dot-indicator.active {
+            width: 40px;
+            background: linear-gradient(90deg, #22c55e 0%, #10b981 100%);
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+    
+    <script type="module">
+        import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+        
+        const { useState, useEffect, createElement: h } = React;
+        
+        // SUPABASE CLIENT
+        const supabase = createClient(
+            'https://rqijlkcbfahvvojtbzxp.supabase.co',
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJxaWpsa2NiZmFodnZvanRienhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg2MzE1MjIsImV4cCI6MjA4NDIwNzUyMn0.mNUAToOdoBmT6VT1jW7lk2apk0yzVy3JkWpXJL8Lvuc'
+        );
+
+        // UTILITY FUNCTIONS
+        const formatDate = (dateStr) => {
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        };
+
+        // MAIN APP
+        function App() {
+            const [user, setUser] = useState(null);
+            const [view, setView] = useState('loading');
+            const [loading, setLoading] = useState(true);
+
+            useEffect(() => {
+                checkUser();
+            }, []);
+
+            const checkUser = async () => {
+                try {
+                    const { data } = await supabase.auth.getSession();
+                    if (data.session) {
+                        const { data: profile } = await supabase
+                            .from('profiles')
+                            .select('*')
+                            .eq('id', data.session.user.id)
+                            .single();
+                        
+                        if (profile) {
+                            setUser(profile);
+                            setView('leagues');
+                        }
+                    } else {
+                        setView('login');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    setView('login');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleLogout = async () => {
+                await supabase.auth.signOut();
+                setUser(null);
+                setView('login');
+            };
+
+            if (loading || view === 'loading') {
+                return h('div', { className: 'gradient-bg min-h-screen flex items-center justify-center' },
+                    h('div', { className: 'text-white text-center' },
+                        h('div', { className: 'text-6xl mb-4' }, '⚽'),
+                        h('div', { className: 'loading w-8 h-8 border-4 border-white border-t-transparent rounded-full mx-auto' })
+                    )
+                );
+            }
+
+            if (view === 'login') {
+                return h(Login, { onSuccess: checkUser, onSwitch: () => setView('register') });
+            }
+
+            if (view === 'register') {
+                return h(Register, { onSuccess: () => setView('login'), onSwitch: () => setView('login') });
+            }
+
+            if (view === 'leagues' && user) {
+                return h(LeagueSelector, { user, onLogout: handleLogout });
+            }
+
+            return null;
+        }
+
+        // LOGIN
+        function Login({ onSuccess, onSwitch }) {
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                try {
+                    const { error } = await supabase.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    onSuccess();
+                } catch (err) {
+                    setError('Email o password errati');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return h('div', { className: 'gradient-bg min-h-screen flex items-center justify-center p-4' },
+                h('div', { className: 'bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md' },
+                    h('div', { className: 'text-center mb-6' },
+                        h('h1', { className: 'text-3xl font-bold mb-2' }, '⚽ FantaCalcetto'),
+                        h('p', { className: 'text-sm text-gray-600' }, 'Accedi al tuo account')
+                    ),
+                    h('form', { onSubmit: handleSubmit, className: 'space-y-4' },
+                        h('div', null,
+                            h('label', { className: 'block text-sm font-medium mb-1' }, 'Email'),
+                            h('input', {
+                                type: 'email',
+                                value: email,
+                                onChange: (e) => setEmail(e.target.value),
+                                className: 'w-full px-4 py-3 border rounded-lg text-base',
+                                required: true,
+                                disabled: loading
+                            })
+                        ),
+                        h('div', null,
+                            h('label', { className: 'block text-sm font-medium mb-1' }, 'Password'),
+                            h('input', {
+                                type: 'password',
+                                value: password,
+                                onChange: (e) => setPassword(e.target.value),
+                                className: 'w-full px-4 py-3 border rounded-lg text-base',
+                                required: true,
+                                disabled: loading
+                            })
+                        ),
+                        error && h('div', { className: 'bg-red-50 text-red-600 p-3 rounded-lg text-sm' }, error),
+                        h('button', {
+                            type: 'submit',
+                            disabled: loading,
+                            className: 'w-full bg-green-600 text-white py-3 rounded-lg font-semibold active:scale-95 disabled:opacity-50'
+                        }, loading ? 'Caricamento...' : 'Accedi')
+                    ),
+                    h('div', { className: 'mt-6 text-center text-sm' },
+                        'Non hai un account? ',
+                        h('button', {
+                            onClick: onSwitch,
+                            className: 'text-green-600 font-semibold',
+                            disabled: loading
+                        }, 'Registrati')
+                    )
+                )
+            );
+        }
+
+        // REGISTER
+        function Register({ onSuccess, onSwitch }) {
+            const [name, setName] = useState('');
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [confirm, setConfirm] = useState('');
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setError('');
+
+                if (password !== confirm) {
+                    setError('Le password non coincidono');
+                    return;
+                }
+
+                if (password.length < 6) {
+                    setError('La password deve essere di almeno 6 caratteri');
+                    return;
+                }
+
+                setLoading(true);
+
+                try {
+                    const { error: authError } = await supabase.auth.signUp({
+                        email,
+                        password,
+                        options: { data: { name: name } }
+                    });
+
+                    if (authError) throw authError;
+
+                    alert('Registrazione completata! Accedi ora.');
+                    onSuccess();
+                } catch (err) {
+                    setError(err.message || 'Errore durante la registrazione');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return h('div', { className: 'gradient-bg min-h-screen flex items-center justify-center p-4' },
+                h('div', { className: 'bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md' },
+                    h('div', { className: 'text-center mb-6' },
+                        h('h1', { className: 'text-3xl font-bold mb-2' }, '⚽ FantaCalcetto'),
+                        h('p', { className: 'text-sm text-gray-600' }, 'Crea il tuo account')
+                    ),
+                    h('form', { onSubmit: handleSubmit, className: 'space-y-4' },
+                        h('div', null,
+                            h('label', { className: 'block text-sm mb-1' }, 'Nome'),
+                            h('input', {
+                                type: 'text',
+                                value: name,
+                                onChange: (e) => setName(e.target.value),
+                                className: 'w-full px-4 py-3 border rounded-lg text-base',
+                                required: true,
+                                disabled: loading
+                            })
+                        ),
+                        h('div', null,
+                            h('label', { className: 'block text-sm mb-1' }, 'Email'),
+                            h('input', {
+                                type: 'email',
+                                value: email,
+                                onChange: (e) => setEmail(e.target.value),
+                                className: 'w-full px-4 py-3 border rounded-lg text-base',
+                                required: true,
+                                disabled: loading
+                            })
+                        ),
+                        h('div', null,
+                            h('label', { className: 'block text-sm mb-1' }, 'Password'),
+                            h('input', {
+                                type: 'password',
+                                value: password,
+                                onChange: (e) => setPassword(e.target.value),
+                                className: 'w-full px-4 py-3 border rounded-lg text-base',
+                                required: true,
+                                disabled: loading
+                            })
+                        ),
+                        h('div', null,
+                            h('label', { className: 'block text-sm mb-1' }, 'Conferma Password'),
+                            h('input', {
+                                type: 'password',
+                                value: confirm,
+                                onChange: (e) => setConfirm(e.target.value),
+                                className: 'w-full px-4 py-3 border rounded-lg text-base',
+                                required: true,
+                                disabled: loading
+                            })
+                        ),
+                        error && h('div', { className: 'bg-red-50 text-red-600 p-3 rounded-lg text-sm' }, error),
+                        h('button', {
+                            type: 'submit',
+                            disabled: loading,
+                            className: 'w-full bg-green-600 text-white py-3 rounded-lg font-semibold active:scale-95 disabled:opacity-50'
+                        }, loading ? 'Creazione...' : 'Registrati')
+                    ),
+                    h('div', { className: 'mt-6 text-center text-sm' },
+                        'Hai già un account? ',
+                        h('button', {
+                            onClick: onSwitch,
+                            className: 'text-green-600 font-semibold',
+                            disabled: loading
+                        }, 'Accedi')
+                    )
+                )
+            );
+        }
+
+        // LEAGUE SELECTOR
+        function LeagueSelector({ user, onLogout }) {
+            const [leagues, setLeagues] = useState([]);
+            const [loading, setLoading] = useState(true);
+            const [showCreate, setShowCreate] = useState(false);
+            const [showJoin, setShowJoin] = useState(false);
+            const [selectedLeague, setSelectedLeague] = useState(null);
+
+            useEffect(() => {
+                loadLeagues();
+            }, []);
+
+            const loadLeagues = async () => {
+                try {
+                    const { data } = await supabase
+                        .from('league_members')
+                        .select(`
+                            *,
+                            league:leagues(*)
+                        `)
+                        .eq('user_id', user.id);
+
+                    setLeagues(data?.map(d => ({ ...d.league, memberRole: d.role })) || []);
+                } catch (err) {
+                    console.error('Error loading leagues:', err);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            if (loading) {
+                return h('div', { className: 'min-h-screen flex items-center justify-center' },
+                    h('div', { className: 'loading w-12 h-12 border-4 border-green-600 border-t-transparent rounded-full' })
+                );
+            }
+
+            if (selectedLeague) {
+                return h(LeagueDashboard, {
+                    user,
+                    league: selectedLeague,
+                    onBack: () => setSelectedLeague(null),
+                    onLogout
+                });
+            }
+
+            return h('div', { className: 'min-h-screen bg-gray-50' },
+                h('div', { className: 'gradient-bg text-white p-4 shadow-lg' },
+                    h('div', { className: 'max-w-3xl mx-auto flex justify-between items-center' },
+                        h('div', null,
+                            h('h1', { className: 'text-xl font-bold' }, '⚽ FantaCalcetto'),
+                            h('p', { className: 'text-xs opacity-90' }, user.name)
+                        ),
+                        h('button', {
+                            onClick: onLogout,
+                            className: 'bg-white bg-opacity-20 px-4 py-2 rounded-lg text-sm active:scale-95'
+                        }, 'Esci')
+                    )
+                ),
+                h('div', { className: 'max-w-3xl mx-auto px-4 py-6' },
+                    h('div', { className: 'mb-6' },
+                        h('h2', { className: 'text-2xl font-bold mb-2' }, 'Le tue Leghe'),
+                        h('p', { className: 'text-gray-600 text-sm' }, 'Seleziona una lega o creane una nuova')
+                    ),
+
+                    h('div', { className: 'grid grid-cols-2 gap-3 mb-6' },
+                        h('button', {
+                            onClick: () => setShowCreate(true),
+                            className: 'bg-green-600 text-white p-4 rounded-xl font-semibold active:scale-95 shadow-md'
+                        },
+                            h('div', { className: 'text-2xl mb-1' }, '➕'),
+                            h('div', { className: 'text-sm' }, 'Crea Lega')
+                        ),
+                        h('button', {
+                            onClick: () => setShowJoin(true),
+                            className: 'bg-blue-600 text-white p-4 rounded-xl font-semibold active:scale-95 shadow-md'
+                        },
+                            h('div', { className: 'text-2xl mb-1' }, '🔗'),
+                            h('div', { className: 'text-sm' }, 'Unisciti')
+                        )
+                    ),
+
+                    leagues.length === 0
+                        ? h('div', { className: 'bg-white rounded-xl p-12 text-center shadow-sm' },
+                            h('div', { className: 'text-6xl mb-4' }, '🏆'),
+                            h('p', { className: 'text-gray-500 mb-4' }, 'Non fai ancora parte di nessuna lega'),
+                            h('p', { className: 'text-sm text-gray-400' }, 'Crea una nuova lega o unisciti con un codice invito')
+                        )
+                        : h('div', { className: 'space-y-3' },
+                            leagues.map(league =>
+                                h('div', {
+                                    key: league.id,
+                                    onClick: () => setSelectedLeague(league),
+                                    className: 'league-card bg-white rounded-xl p-5 shadow-sm border-2 border-transparent hover:border-green-500'
+                                },
+                                    h('div', { className: 'flex justify-between items-start mb-2' },
+                                        h('div', null,
+                                            h('h3', { className: 'text-lg font-bold' }, league.name),
+                                            league.description && h('p', { className: 'text-sm text-gray-600 mt-1' }, league.description)
+                                        ),
+                                        h('span', {
+                                            className: `px-3 py-1 rounded-full text-xs font-semibold ${
+                                                league.memberRole === 'admin' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
+                                            }`
+                                        }, league.memberRole === 'admin' ? '👑 Admin' : '👤 Giocatore')
+                                    ),
+                                    h('div', { className: 'flex items-center space-x-4 text-sm text-gray-500 mt-3' },
+                                        h('div', null, '🔑 ', league.invite_code),
+                                        h('div', null, '→ Clicca per aprire')
+                                    )
+                                )
+                            )
+                        )
+                ),
+
+                showCreate && h(CreateLeagueModal, {
+                    user,
+                    onClose: () => setShowCreate(false),
+                    onSuccess: loadLeagues
+                }),
+
+                showJoin && h(JoinLeagueModal, {
+                    user,
+                    onClose: () => setShowJoin(false),
+                    onSuccess: loadLeagues
+                })
+            );
+        }
+
+        // CREATE LEAGUE MODAL
+        function CreateLeagueModal({ user, onClose, onSuccess }) {
+            const [name, setName] = useState('');
+            const [description, setDescription] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+
+                try {
+                    const { data: codeData } = await supabase.rpc('generate_invite_code');
+                    const inviteCode = codeData || Math.random().toString(36).substring(2, 10).toUpperCase();
+
+                    const { data: league, error: leagueError } = await supabase
+                        .from('leagues')
+                        .insert([{
+                            name,
+                            description,
+                            owner_id: user.id,
+                            invite_code: inviteCode
+                        }])
+                        .select()
+                        .single();
+
+                    if (leagueError) throw leagueError;
+
+                    const { error: memberError } = await supabase
+                        .from('league_members')
+                        .insert([{
+                            league_id: league.id,
+                            user_id: user.id,
+                            role: 'admin'
+                        }]);
+
+                    if (memberError) throw memberError;
+
+                    alert(`Lega creata! Codice invito: ${inviteCode}`);
+                    onSuccess();
+                    onClose();
+                } catch (err) {
+                    alert('Errore: ' + err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return h('div', {
+                className: 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50',
+                onClick: () => !loading && onClose()
+            },
+                h('div', {
+                    className: 'bg-white rounded-2xl p-6 w-full max-w-md',
+                    onClick: (e) => e.stopPropagation()
+                },
+                    h('h2', { className: 'text-xl font-bold mb-4' }, '➕ Crea Nuova Lega'),
+                    h('form', { onSubmit: handleSubmit, className: 'space-y-4' },
+                        h('div', null,
+                            h('label', { className: 'block text-sm font-medium mb-1' }, 'Nome Lega *'),
+                            h('input', {
+                                type: 'text',
+                                value: name,
+                                onChange: (e) => setName(e.target.value),
+                                className: 'w-full px-4 py-3 border rounded-lg text-base',
+                                placeholder: 'es: Calcetto Giovedì Sera',
+                                required: true,
+                                disabled: loading
+                            })
+                        ),
+                        h('div', null,
+                            h('label', { className: 'block text-sm font-medium mb-1' }, 'Descrizione (opzionale)'),
+                            h('textarea', {
+                                value: description,
+                                onChange: (e) => setDescription(e.target.value),
+                                className: 'w-full px-4 py-3 border rounded-lg text-base',
+                                placeholder: 'es: Partite ogni giovedì alle 21:00',
+                                rows: 3,
+                                disabled: loading
+                            })
+                        ),
+                        h('div', { className: 'flex space-x-3' },
+                            h('button', {
+                                type: 'button',
+                                onClick: onClose,
+                                disabled: loading,
+                                className: 'flex-1 px-4 py-3 border rounded-lg active:scale-95 disabled:opacity-50'
+                            }, 'Annulla'),
+                            h('button', {
+                                type: 'submit',
+                                disabled: loading,
+                                className: 'flex-1 px-4 py-3 bg-green-600 text-white rounded-lg active:scale-95 disabled:opacity-50'
+                            }, loading ? 'Creazione...' : 'Crea Lega')
+                        )
+                    )
+                )
+            );
+        }
+
+        // JOIN LEAGUE MODAL
+        function JoinLeagueModal({ user, onClose, onSuccess }) {
+            const [code, setCode] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+
+                try {
+                    const { data: league, error: leagueError } = await supabase
+                        .from('leagues')
+                        .select('*')
+                        .eq('invite_code', code.toUpperCase())
+                        .single();
+
+                    if (leagueError) throw new Error('Codice non valido');
+
+                    const { data: existing } = await supabase
+                        .from('league_members')
+                        .select('*')
+                        .eq('league_id', league.id)
+                        .eq('user_id', user.id)
+                        .single();
+
+                    if (existing) {
+                        alert('Fai già parte di questa lega!');
+                        onClose();
+                        return;
+                    }
+
+                    const { error: memberError } = await supabase
+                        .from('league_members')
+                        .insert([{
+                            league_id: league.id,
+                            user_id: user.id,
+                            role: 'player'
+                        }]);
+
+                    if (memberError) throw memberError;
+
+                    alert(`Ti sei unito a: ${league.name}!`);
+                    onSuccess();
+                    onClose();
+                } catch (err) {
+                    alert('Errore: ' + (err.message || 'Codice non valido'));
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return h('div', {
+                className: 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50',
+                onClick: () => !loading && onClose()
+            },
+                h('div', {
+                    className: 'bg-white rounded-2xl p-6 w-full max-w-md',
+                    onClick: (e) => e.stopPropagation()
+                },
+                    h('h2', { className: 'text-xl font-bold mb-4' }, '🔗 Unisciti a una Lega'),
+                    h('form', { onSubmit: handleSubmit, className: 'space-y-4' },
+                        h('div', null,
+                            h('label', { className: 'block text-sm font-medium mb-1' }, 'Codice Invito'),
+                            h('input', {
+                                type: 'text',
+                                value: code,
+                                onChange: (e) => setCode(e.target.value.toUpperCase()),
+                                className: 'w-full px-4 py-3 border rounded-lg text-base uppercase tracking-wider text-center font-bold',
+                                placeholder: 'ABC12345',
+                                required: true,
+                                disabled: loading,
+                                maxLength: 8
+                            })
+                        ),
+                        h('div', { className: 'bg-blue-50 p-3 rounded-lg text-sm text-blue-800' },
+                            '💡 Chiedi il codice all\'admin della lega a cui vuoi unirti'
+                        ),
+                        h('div', { className: 'flex space-x-3' },
+                            h('button', {
+                                type: 'button',
+                                onClick: onClose,
+                                disabled: loading,
+                                className: 'flex-1 px-4 py-3 border rounded-lg active:scale-95 disabled:opacity-50'
+                            }, 'Annulla'),
+                            h('button', {
+                                type: 'submit',
+                                disabled: loading,
+                                className: 'flex-1 px-4 py-3 bg-blue-600 text-white rounded-lg active:scale-95 disabled:opacity-50'
+                            }, loading ? 'Verifica...' : 'Unisciti')
+                        )
+                    )
+                )
+            );
+        }
+
+        // LEAGUE DASHBOARD - EXTREME PREMIUM DESIGN - MOBILE OPTIMIZED
+        function LeagueDashboard({ user, league, onBack, onLogout }) {
+            const [tab, setTab] = useState('matchdays');
+            const [loading, setLoading] = useState(true);
+            const [matchdays, setMatchdays] = useState([]);
+            const [guests, setGuests] = useState([]);
+            const [members, setMembers] = useState([]);
+
+            useEffect(() => {
+                loadData();
+            }, [league.id]);
+
+            const loadData = async () => {
+                try {
+                    const [daysData, guestsData, membersData] = await Promise.all([
+                        supabase.from('matchdays').select('*').eq('league_id', league.id).order('date', { ascending: false }),
+                        supabase.from('league_guest_players').select('*').eq('league_id', league.id),
+                        supabase.from('league_members').select(`*, profile:profiles(*)`).eq('league_id', league.id)
+                    ]);
+
+                    setMatchdays(daysData.data || []);
+                    setGuests(guestsData.data || []);
+                    setMembers(membersData.data || []);
+                } catch (err) {
+                    console.error('Error loading data:', err);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            if (loading) {
+                return h('div', { className: 'min-h-screen flex items-center justify-center' },
+                    h('div', { className: 'loading w-16 h-16 border-4 border-green-500 border-t-transparent rounded-full' })
+                );
+            }
+
+            const completedMatchdays = matchdays.filter(m => m.status === 'completed');
+            const userTotalScore = completedMatchdays.reduce((sum, m) => sum + (m.scores?.[user.id] || 0), 0);
+            const userRanking = completedMatchdays.length > 0 ? (() => {
+                const totals = {};
+                completedMatchdays.forEach(m => {
+                    Object.entries(m.scores || {}).forEach(([uid, score]) => {
+                        totals[uid] = (totals[uid] || 0) + score;
+                    });
+                });
+                const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+                return sorted.findIndex(([uid]) => uid === user.id) + 1;
+            })() : null;
+
+            const pendingActions = matchdays.filter(m => {
+                if (m.status === 'formation' && !m.formations?.[user.id]) return true;
+                if (m.status === 'voting' && !m.mvp_votes?.[user.id]) return true;
+                return false;
+            }).length;
+
+            return h('div', { className: 'min-h-screen pb-32' },
+                // Premium Header - MOBILE OPTIMIZED
+                h('div', { className: 'bg-white/80 backdrop-blur-xl px-4 py-4 border-b border-gray-100/50 sticky top-0 z-50' },
+                    h('div', { className: 'max-w-3xl mx-auto flex justify-between items-center' },
+                        h('button', {
+                            onClick: onBack,
+                            className: 'circle-btn'
+                        }, h('span', { className: 'text-lg font-bold' }, '←')),
+                        h('div', { className: 'flex items-center space-x-2' },
+                            h('button', { className: 'circle-btn relative' }, 
+                                h('span', { className: 'text-lg' }, '🔔'),
+                                pendingActions > 0 && h('span', {
+                                    className: 'absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center'
+                                }, pendingActions)
+                            ),
+                            h('button', { className: 'circle-btn' }, h('span', { className: 'text-lg' }, '⚙️')),
+                            h('div', {
+                                className: 'w-12 h-12 rounded-full bg-gradient-to-br from-green-400 via-green-500 to-green-600 flex items-center justify-center text-white font-black text-lg avatar-glow cursor-pointer'
+                            }, user.name[0].toUpperCase())
+                        )
+                    )
+                ),
+
+                h('div', { className: 'max-w-3xl mx-auto px-4 py-6' },
+                    // Subtitle with animation
+                    h('p', { className: 'text-xs uppercase tracking-wider text-gray-400 font-bold mb-2 fade-in-up' }, 
+                        league.memberRole === 'admin' ? '👑 Dashboard Admin' : '⚽ Dashboard Giocatore'
+                    ),
+                    
+                    // Title - MOBILE OPTIMIZED
+                    h('h1', { className: 'text-huge text-black mb-6 fade-in-up' }, league.name),
+                    
+                    // HERO CARD - Glassmorphism Extreme - MOBILE OPTIMIZED
+                    completedMatchdays.length > 0 && h('div', { className: 'glass-hero rounded-[28px] p-6 mb-6 scale-in relative z-10' },
+                        h('div', { className: 'relative z-10' },
+                            h('div', { className: 'flex items-start justify-between mb-6' },
+                                h('div', null,
+                                    h('p', { className: 'text-sm font-bold text-gray-800 mb-1 flex items-center' }, 
+                                        h('span', { className: 'text-xl mr-2' }, '⚡'),
+                                        'Performance Totale'
+                                    ),
+                                    h('p', { className: 'text-xs text-gray-600' }, `${completedMatchdays.length} giornate`)
+                                ),
+                                userRanking && h('div', { className: 'text-right' },
+                                    h('div', { className: 'inline-flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 text-white font-black text-xl shadow-lg' },
+                                        `#${userRanking}`
+                                    ),
+                                    h('p', { className: 'text-xs text-gray-600 mt-1 font-semibold' }, 'Posizione')
+                                )
+                            ),
+                            h('div', { className: 'text-center mb-5' },
+                                h('p', { className: 'text-mega text-black mb-2' }, userTotalScore.toFixed(1)),
+                                h('p', { className: 'text-sm text-gray-700 font-bold uppercase tracking-wide' }, 'Punti Totali')
+                            ),
+                            h('div', { className: 'flex justify-center space-x-2' },
+                                [0, 1, 2, 3].map(i => h('div', {
+                                    key: i,
+                                    className: `h-1.5 rounded-full dot-indicator transition-all ${
+                                        i < Math.min(4, completedMatchdays.length) 
+                                            ? 'bg-green-500 w-8 active' 
+                                            : 'bg-white/40 w-1.5'
+                                    }`
+                                }))
+                            )
+                        )
+                    ),
+
+                    // Quick Stats Grid - Premium Cards - MOBILE OPTIMIZED
+                    h('div', { className: 'grid grid-cols-2 gap-4 mb-6' },
+                        // Card 1
+                        h('div', { className: 'metric-card p-5 fade-in-up' },
+                            h('div', { className: 'flex items-center justify-between mb-3' },
+                                h('div', { className: 'w-12 h-12 rounded-xl bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-white text-xl shadow-lg' }, 
+                                    '📅'
+                                ),
+                                h('span', { className: 'text-green-500 font-bold text-sm' }, '↗')
+                            ),
+                            h('p', { className: 'text-3xl font-black text-black mb-1' }, matchdays.length),
+                            h('p', { className: 'text-xs text-gray-500 font-semibold uppercase tracking-wide' }, 'Giornate'),
+                            h('div', { className: 'mini-bar mt-3', style: { width: `${Math.min(100, (matchdays.length / 10) * 100)}%` } })
+                        ),
+                        // Card 2
+                        h('div', { className: 'metric-card p-5 fade-in-up', style: { animationDelay: '0.1s' } },
+                            h('div', { className: 'flex items-center justify-between mb-3' },
+                                h('div', { className: 'w-12 h-12 rounded-xl bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-xl shadow-lg' }, 
+                                    '👥'
+                                ),
+                                h('span', { className: 'text-blue-500 font-bold text-sm' }, '↗')
+                            ),
+                            h('p', { className: 'text-3xl font-black text-black mb-1' }, members.length),
+                            h('p', { className: 'text-xs text-gray-500 font-semibold uppercase tracking-wide' }, 'Giocatori'),
+                            h('div', { className: 'mini-bar mt-3', style: { width: `${Math.min(100, (members.length / 20) * 100)}%`, background: 'linear-gradient(90deg, #3b82f6 0%, #93c5fd 100%)' } })
+                        )
+                    ),
+
+                    // Pending Actions - Premium Alert - MOBILE OPTIMIZED
+                    pendingActions > 0 && h('div', { className: 'alert-premium rounded-2xl p-4 mb-6 fade-in-up' },
+                        h('div', { className: 'flex items-center space-x-3' },
+                            h('div', { className: 'w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white text-2xl shadow-lg flex-shrink-0' }, 
+                                '⚠️'
+                            ),
+                            h('div', { className: 'flex-1 min-w-0' },
+                                h('p', { className: 'font-black text-black text-base mb-0.5' }, `${pendingActions} Azioni`),
+                                h('p', { className: 'text-xs text-amber-900 font-medium' }, 'Da completare')
+                            ),
+                            h('button', {
+                                className: 'px-4 py-2 bg-black text-white rounded-xl font-bold text-xs hover:scale-105 active:scale-95 transition-transform flex-shrink-0'
+                            }, 'Vai')
+                        )
+                    ),
+
+                    // Premium Tabs - MOBILE OPTIMIZED
+                    h('div', { className: 'flex space-x-1.5 mb-6 bg-gray-100 rounded-[20px] p-1.5' },
+                        [
+                            ['matchdays', '📅', 'Giornate'], 
+                            ['guests', '👤', 'Ospiti'], 
+                            ['rankings', '🏆', 'Classifica']
+                        ].map(([k, icon, l]) =>
+                            h('button', {
+                                key: k,
+                                onClick: () => setTab(k),
+                                className: `flex-1 px-3 py-3 rounded-[16px] font-bold text-xs transition-all ${
+                                    tab === k 
+                                        ? 'tab-black' 
+                                        : 'text-gray-600 hover:text-black hover:bg-white/50'
+                                }`
+                            }, 
+                                h('span', { className: 'mr-1 text-sm' }, icon),
+                                l
+                            )
+                        )
+                    ),
+
+                    // Tab Content
+                    tab === 'matchdays' && h(MatchdaysTab, { 
+                        league, 
+                        user, 
+                        matchdays, 
+                        guests, 
+                        members, 
+                        onReload: loadData 
+                    }),
+                    tab === 'guests' && league.memberRole === 'admin' && h(GuestsTab, { 
+                        league, 
+                        guests, 
+                        onReload: loadData 
+                    }),
+                    tab === 'guests' && league.memberRole !== 'admin' && h('div', { className: 'metric-card p-12 text-center' },
+                        h('span', { className: 'text-6xl mb-4 block' }, '🔒'),
+                        h('p', { className: 'text-gray-500 font-semibold text-base' }, 'Solo gli admin')
+                    ),
+                    tab === 'rankings' && h(RankingsTab, { matchdays, members })
+                )
+            );
+        }
+
+        // GUESTS TAB
+        function GuestsTab({ league, guests, onReload }) {
+            const [show, setShow] = useState(false);
+            const [name, setName] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const addGuest = async (e) => {
+                e.preventDefault();
+                if (!name.trim()) return;
+
+                setLoading(true);
+                try {
+                    const { error } = await supabase
+                        .from('league_guest_players')
+                        .insert([{ league_id: league.id, name: name.trim() }]);
+
+                    if (error) throw error;
+
+                    setName('');
+                    setShow(false);
+                    onReload();
+                } catch (err) {
+                    alert('Errore: ' + err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const removeGuest = async (id) => {
+                if (!confirm('Rimuovere questo ospite?')) return;
+
+                try {
+                    const { error } = await supabase
+                        .from('league_guest_players')
+                        .delete()
+                        .eq('id', id);
+
+                    if (error) throw error;
+                    onReload();
+                } catch (err) {
+                    alert('Errore: ' + err.message);
+                }
+            };
+
+            return h('div', null,
+                h('div', { className: 'flex justify-between items-center mb-4' },
+                    h('h2', { className: 'text-xl font-bold' }, 'Giocatori Ospiti'),
+                    h('button', {
+                        onClick: () => setShow(true),
+                        className: 'bg-green-600 text-white px-4 py-2 rounded-lg text-sm active:scale-95'
+                    }, '+ Aggiungi')
+                ),
+                h('div', { className: 'bg-white rounded-xl p-4 mb-4 text-sm text-gray-600' },
+                    'Gli ospiti sono giocatori occasionali specifici di questa lega.'
+                ),
+                guests.length === 0
+                    ? h('div', { className: 'bg-white rounded-xl p-8 text-center' },
+                        h('p', { className: 'text-gray-500' }, 'Nessun ospite aggiunto')
+                    )
+                    : h('div', { className: 'space-y-2' },
+                        guests.map(g =>
+                            h('div', {
+                                key: g.id,
+                                className: 'bg-white rounded-lg p-4 flex justify-between items-center shadow-sm'
+                            },
+                                h('div', { className: 'flex items-center space-x-3' },
+                                    h('span', { className: 'text-2xl' }, '👤'),
+                                    h('div', null,
+                                        h('p', { className: 'font-semibold' }, g.name),
+                                        h('p', { className: 'text-xs text-gray-500' }, 'Ospite')
+                                    )
+                                ),
+                                h('button', {
+                                    onClick: () => removeGuest(g.id),
+                                    className: 'text-red-600 px-3 py-1 text-sm hover:bg-red-50 rounded active:scale-95'
+                                }, 'Rimuovi')
+                            )
+                        )
+                    ),
+                show && h('div', {
+                    className: 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50',
+                    onClick: () => !loading && setShow(false)
+                },
+                    h('div', {
+                        className: 'bg-white rounded-2xl p-6 w-full max-w-md',
+                        onClick: (e) => e.stopPropagation()
+                    },
+                        h('h2', { className: 'text-xl font-bold mb-4' }, 'Aggiungi Ospite'),
+                        h('form', { onSubmit: addGuest },
+                            h('input', {
+                                type: 'text',
+                                value: name,
+                                onChange: (e) => setName(e.target.value),
+                                className: 'w-full px-4 py-3 border rounded-lg mb-4 text-base',
+                                placeholder: 'Nome giocatore',
+                                required: true,
+                                autoFocus: true,
+                                disabled: loading
+                            }),
+                            h('div', { className: 'flex space-x-3' },
+                                h('button', {
+                                    type: 'button',
+                                    onClick: () => setShow(false),
+                                    disabled: loading,
+                                    className: 'flex-1 px-4 py-3 border rounded-lg active:scale-95 disabled:opacity-50'
+                                }, 'Annulla'),
+                                h('button', {
+                                    type: 'submit',
+                                    disabled: loading,
+                                    className: 'flex-1 px-4 py-3 bg-green-600 text-white rounded-lg active:scale-95 disabled:opacity-50'
+                                }, loading ? 'Salvando...' : 'Aggiungi')
+                            )
+                        )
+                    )
+                )
+            );
+        }
+
+        // MATCHDAYS TAB
+        function MatchdaysTab({ league, user, matchdays, guests, members, onReload }) {
+            const [showCreate, setShowCreate] = useState(false);
+            const [selectedMatchday, setSelectedMatchday] = useState(null);
+
+            const getStatusLabel = (status) => {
+                const labels = {
+                    setup: { text: '⚙️ Setup', color: 'bg-gray-100 text-gray-700' },
+                    formation: { text: '✏️ Formazioni aperte', color: 'bg-blue-100 text-blue-700' },
+                    playing: { text: '⚽ In corso', color: 'bg-green-100 text-green-700' },
+                    voting: { text: '🗳️ Votazione MVP', color: 'bg-purple-100 text-purple-700' },
+                    completed: { text: '✅ Completata', color: 'bg-gray-200 text-gray-600' }
+                };
+                return labels[status] || labels.setup;
+            };
+
+            if (selectedMatchday) {
+                return h(MatchdayDetail, {
+                    matchday: selectedMatchday,
+                    league,
+                    user,
+                    members,
+                    guests,
+                    onBack: () => { setSelectedMatchday(null); onReload(); },
+                    onUpdate: onReload
+                });
+            }
+
+            return h('div', null,
+                h('div', { className: 'flex justify-between items-center mb-4' },
+                    h('h2', { className: 'text-xl font-bold' }, 'Giornate'),
+                    league.memberRole === 'admin' && h('button', {
+                        onClick: () => setShowCreate(true),
+                        className: 'bg-green-600 text-white px-4 py-2 rounded-lg text-sm active:scale-95'
+                    }, '+ Nuova Giornata')
+                ),
+                
+                matchdays.length === 0
+                    ? h('div', { className: 'bg-white rounded-xl p-12 text-center' },
+                        h('div', { className: 'text-6xl mb-4' }, '📅'),
+                        h('p', { className: 'text-gray-500 mb-2' }, 'Nessuna giornata creata'),
+                        league.memberRole === 'admin' && h('p', { className: 'text-sm text-gray-400' }, 'Clicca su "+ Nuova Giornata" per iniziare')
+                    )
+                    : h('div', { className: 'space-y-3' },
+                        matchdays.map(md => {
+                            const statusInfo = getStatusLabel(md.status);
+                            const userFormation = md.formations?.[user.id];
+                            const hasVoted = md.mvp_votes?.[user.id];
+                            
+                            return h('div', {
+                                key: md.id,
+                                onClick: () => setSelectedMatchday(md),
+                                className: 'bg-white rounded-xl p-4 shadow-sm cursor-pointer hover:shadow-md transition'
+                            },
+                                h('div', { className: 'flex justify-between items-start mb-2' },
+                                    h('div', null,
+                                        h('h3', { className: 'text-lg font-bold' }, formatDate(md.date)),
+                                        h('p', { className: 'text-xs text-gray-500 mt-1' }, 
+                                            `${(md.available_players || []).length} giocatori disponibili`
+                                        )
+                                    ),
+                                    h('span', { className: `px-3 py-1 rounded-full text-xs font-semibold ${statusInfo.color}` }, 
+                                        statusInfo.text
+                                    )
+                                ),
+                                
+                                md.status === 'formation' && !userFormation && h('div', { className: 'mt-3 bg-blue-50 p-2 rounded text-xs text-blue-700 font-medium' },
+                                    '⚠️ Devi ancora creare la tua formazione!'
+                                ),
+                                md.status === 'voting' && !hasVoted && h('div', { className: 'mt-3 bg-purple-50 p-2 rounded text-xs text-purple-700 font-medium' },
+                                    '⚠️ Non hai ancora votato l\'MVP!'
+                                ),
+                                md.status === 'completed' && h('div', { className: 'mt-3 flex justify-between items-center text-sm' },
+                                    h('span', { className: 'text-gray-600' }, 'Il tuo punteggio:'),
+                                    h('span', { className: 'text-xl font-bold text-green-600' }, 
+                                        (md.scores?.[user.id] || 0).toFixed(1)
+                                    )
+                                )
+                            );
+                        })
+                    ),
+
+                showCreate && league.memberRole === 'admin' && h(CreateMatchdayModal, {
+                    league,
+                    members,
+                    guests,
+                    onClose: () => setShowCreate(false),
+                    onSuccess: () => { setShowCreate(false); onReload(); }
+                })
+            );
+        }
+
+        // CREATE MATCHDAY MODAL
+        function CreateMatchdayModal({ league, members, guests, onClose, onSuccess }) {
+            const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+
+                try {
+                    const { error } = await supabase
+                        .from('matchdays')
+                        .insert([{
+                            league_id: league.id,
+                            date: date,
+                            status: 'setup',
+                            available_players: [],
+                            formations: {},
+                            stats: {},
+                            mvp_votes: {},
+                            scores: {}
+                        }]);
+
+                    if (error) throw error;
+
+                    alert('Giornata creata! Ora seleziona i giocatori disponibili.');
+                    onSuccess();
+                } catch (err) {
+                    alert('Errore: ' + err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return h('div', {
+                className: 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50',
+                onClick: () => !loading && onClose()
+            },
+                h('div', {
+                    className: 'bg-white rounded-2xl p-6 w-full max-w-md',
+                    onClick: (e) => e.stopPropagation()
+                },
+                    h('h2', { className: 'text-xl font-bold mb-4' }, '📅 Nuova Giornata'),
+                    h('form', { onSubmit: handleSubmit, className: 'space-y-4' },
+                        h('div', null,
+                            h('label', { className: 'block text-sm font-medium mb-1' }, 'Data'),
+                            h('input', {
+                                type: 'date',
+                                value: date,
+                                onChange: (e) => setDate(e.target.value),
+                                className: 'w-full px-4 py-3 border rounded-lg text-base',
+                                required: true,
+                                disabled: loading
+                            })
+                        ),
+                        h('div', { className: 'bg-blue-50 p-3 rounded-lg text-sm text-blue-800' },
+                            'Dopo aver creato la giornata, dovrai selezionare i giocatori disponibili e assegnare i crediti.'
+                        ),
+                        h('div', { className: 'flex space-x-3' },
+                            h('button', {
+                                type: 'button',
+                                onClick: onClose,
+                                disabled: loading,
+                                className: 'flex-1 px-4 py-3 border rounded-lg active:scale-95 disabled:opacity-50'
+                            }, 'Annulla'),
+                            h('button', {
+                                type: 'submit',
+                                disabled: loading,
+                                className: 'flex-1 px-4 py-3 bg-green-600 text-white rounded-lg active:scale-95 disabled:opacity-50'
+                            }, loading ? 'Creazione...' : 'Crea')
+                        )
+                    )
+                )
+            );
+        }
+
+        // MATCHDAY DETAIL
+        function MatchdayDetail({ matchday, league, user, members, guests, onBack, onUpdate }) {
+            const isAdmin = league.memberRole === 'admin';
+            const [md, setMd] = useState(matchday);
+            
+            useEffect(() => {
+                setMd(matchday);
+            }, [matchday]);
+
+            const refresh = async () => {
+                const { data } = await supabase.from('matchdays').select('*').eq('id', md.id).single();
+                if (data) setMd(data);
+                onUpdate();
+            };
+
+            // FASE 1: SETUP (Admin)
+            if (md.status === 'setup' && isAdmin) {
+                return h(SetupPhase, { matchday: md, league, members, guests, onBack, onRefresh: refresh });
+            }
+
+            // FASE 2: FORMATION (Tutti - se non hanno ancora confermato)
+            if (md.status === 'formation') {
+                const userFormation = md.formations?.[user.id];
+                if (!userFormation) {
+                    return h(FormationPhase, { matchday: md, user, league, members, guests, onBack, onRefresh: refresh });
+                }
+            }
+
+            // FASE 3: PLAYING (Admin inserisce statistiche)
+            if (md.status === 'playing' && isAdmin) {
+                return h(PlayingPhase, { matchday: md, league, members, guests, onBack, onRefresh: refresh });
+            }
+
+            // FASE 4: VOTING (Tutti votano MVP)
+            if (md.status === 'voting') {
+                const hasVoted = md.mvp_votes?.[user.id];
+                if (!hasVoted) {
+                    return h(VotingPhase, { matchday: md, user, members, guests, onBack, onRefresh: refresh });
+                }
+            }
+
+            // FASE 5: COMPLETED (Mostra risultati)
+            if (md.status === 'completed') {
+                return h(CompletedPhase, { matchday: md, user, members, guests, onBack });
+            }
+
+            // Default view per chi ha già completato la sua parte
+            return h('div', null,
+                h('button', {
+                    onClick: onBack,
+                    className: 'mb-4 text-green-600 font-semibold text-sm'
+                }, '← Torna alle giornate'),
+                
+                h('div', { className: 'bg-white rounded-xl p-6 mb-4' },
+                    h('div', { className: 'flex justify-between items-start mb-4' },
+                        h('h2', { className: 'text-2xl font-bold' }, formatDate(md.date)),
+                        h('p', { className: 'text-sm text-gray-500 mt-1' }, `Status: ${md.status}`)
+                    ),
+                    
+                    md.status === 'formation' && h('div', { className: 'bg-green-50 p-4 rounded-lg mb-4' },
+                        h('p', { className: 'text-green-800 font-bold' }, '✅ Formazione confermata!'),
+                        h('p', { className: 'text-sm text-green-700 mt-1' }, 'Attendi che l\'admin chiuda le formazioni e inizi la partita')
+                    ),
+
+                    md.status === 'playing' && !isAdmin && h('div', { className: 'bg-blue-50 p-4 rounded-lg mb-4' },
+                        h('p', { className: 'text-blue-800 font-bold' }, '⚽ Partita in corso!'),
+                        h('p', { className: 'text-sm text-blue-700 mt-1' }, 'L\'admin sta inserendo le statistiche')
+                    ),
+
+                    md.status === 'voting' && h('div', { className: 'bg-purple-50 p-4 rounded-lg mb-4' },
+                        h('p', { className: 'text-purple-800 font-bold' }, '✅ Voto MVP registrato!'),
+                        h('p', { className: 'text-sm text-purple-700 mt-1' }, 'Attendi che tutti votino')
+                    ),
+
+                    isAdmin && md.status === 'formation' && h('div', { className: 'mt-6' },
+                        h('button', {
+                            onClick: async () => {
+                                if (confirm('Chiudere le formazioni e iniziare la partita?')) {
+                                    await supabase.from('matchdays').update({ status: 'playing' }).eq('id', md.id);
+                                    refresh();
+                                }
+                            },
+                            className: 'w-full bg-green-600 text-white py-3 rounded-lg font-bold active:scale-95'
+                        }, '⚽ Chiudi Formazioni e Inizia Partita')
+                    ),
+
+                    isAdmin && md.status === 'voting' && h('div', { className: 'mt-6' },
+                        h('button', {
+                            onClick: async () => {
+                                if (!confirm('Finalizzare la giornata e calcolare i punteggi?')) return;
+
+                                try {
+                                    // Calcola punteggi
+                                    const scores = {};
+                                    const formations = md.formations || {};
+                                    const stats = md.stats || {};
+                                    const votes = md.mvp_votes || {};
+
+                                    // Trova MVP (giocatore più votato)
+                                    const voteCount = {};
+                                    Object.values(votes).forEach(playerId => {
+                                        voteCount[playerId] = (voteCount[playerId] || 0) + 1;
+                                    });
+                                    const mvpId = Object.entries(voteCount).sort((a, b) => b[1] - a[1])[0]?.[0];
+
+                                    // Calcola punteggio per ogni utente
+                                    Object.entries(formations).forEach(([userId, formation]) => {
+                                        let total = 0;
+                                        
+                                        formation.players.forEach(playerId => {
+                                            const playerStats = stats[playerId] || {};
+                                            let playerScore = 0;
+                                            
+                                            playerScore += (playerStats.goals || 0) * 3;
+                                            playerScore += (playerStats.assists || 0) * 2;
+                                            playerScore += (playerStats.delays || 0) * -1;
+                                            playerScore += (playerStats.ownGoals || 0) * -3;
+
+                                            if (playerId === formation.captain) {
+                                                playerScore *= 1.5;
+                                            }
+
+                                            if (playerId === mvpId) {
+                                                playerScore += 5;
+                                            }
+
+                                            total += playerScore;
+                                        });
+
+                                        scores[userId] = Math.round(total * 10) / 10;
+                                    });
+
+                                    // Salva punteggi e status
+                                    await supabase
+                                        .from('matchdays')
+                                        .update({
+                                            scores: scores,
+                                            status: 'completed'
+                                        })
+                                        .eq('id', md.id);
+
+                                    alert('✅ Giornata completata! Punteggi calcolati.');
+                                    refresh();
+                                } catch (err) {
+                                    alert('Errore: ' + err.message);
+                                }
+                            },
+                            className: 'w-full bg-purple-600 text-white py-3 rounded-lg font-bold active:scale-95'
+                        }, '🏁 Finalizza Giornata e Calcola Punteggi')
+                    )
+                )
+            );
+        }
+
+        // SETUP PHASE (Admin seleziona giocatori e assegna crediti)
+        function SetupPhase({ matchday, league, members, guests, onBack, onRefresh }) {
+            const [selectedPlayers, setSelectedPlayers] = useState(matchday.available_players || []);
+            const [credits, setCredits] = useState({});
+            const [loading, setLoading] = useState(false);
+
+            // Inizializza crediti con valori esistenti o default 10
+            useEffect(() => {
+                const initialCredits = {};
+                (matchday.available_players || []).forEach(p => {
+                    initialCredits[p.id] = p.credits || 10;
+                });
+                setCredits(initialCredits);
+            }, []);
+
+            const allPlayers = [
+                ...members.map(m => ({ id: m.user_id, name: m.profile?.name, type: 'member' })),
+                ...guests.map(g => ({ id: g.id, name: g.name, type: 'guest' }))
+            ];
+
+            const togglePlayer = (player) => {
+                const exists = selectedPlayers.find(p => p.id === player.id);
+                if (exists) {
+                    setSelectedPlayers(selectedPlayers.filter(p => p.id !== player.id));
+                    const newCredits = { ...credits };
+                    delete newCredits[player.id];
+                    setCredits(newCredits);
+                } else {
+                    setSelectedPlayers([...selectedPlayers, { id: player.id, type: player.type }]);
+                    setCredits({ ...credits, [player.id]: 10 });
+                }
+            };
+
+            const updateCredits = (playerId, value) => {
+                const num = parseInt(value) || 0;
+                setCredits({ ...credits, [playerId]: Math.max(0, Math.min(20, num)) });
+            };
+
+            const saveAndOpenFormations = async () => {
+                if (selectedPlayers.length < 3) {
+                    alert('Devi selezionare almeno 3 giocatori!');
+                    return;
+                }
+
+                setLoading(true);
+                try {
+                    const playersWithCredits = selectedPlayers.map(p => ({
+                        id: p.id,
+                        type: p.type,
+                        credits: credits[p.id] || 10
+                    }));
+
+                    const { error } = await supabase
+                        .from('matchdays')
+                        .update({
+                            available_players: playersWithCredits,
+                            status: 'formation'
+                        })
+                        .eq('id', matchday.id);
+
+                    if (error) throw error;
+
+                    alert('Formazioni aperte! I giocatori possono ora creare le loro squadre.');
+                    onRefresh();
+                } catch (err) {
+                    alert('Errore: ' + err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return h('div', null,
+                h('button', {
+                    onClick: onBack,
+                    className: 'mb-4 text-green-600 font-semibold text-sm'
+                }, '← Torna alle giornate'),
+                
+                h('div', { className: 'bg-white rounded-xl p-6 mb-4' },
+                    h('h2', { className: 'text-2xl font-bold mb-2' }, '⚙️ Setup Giornata'),
+                    h('p', { className: 'text-gray-600 text-sm mb-4' }, formatDate(matchday.date)),
+                    
+                    h('div', { className: 'bg-blue-50 p-4 rounded-lg mb-6 text-sm text-blue-800' },
+                        h('p', { className: 'font-bold mb-1' }, '📋 Istruzioni:'),
+                        h('ol', { className: 'list-decimal list-inside space-y-1' },
+                            h('li', null, 'Seleziona i giocatori disponibili per questa giornata'),
+                            h('li', null, 'Assegna crediti a ciascun giocatore (default: 10)'),
+                            h('li', null, 'Clicca "Apri Formazioni" per permettere ai giocatori di creare le squadre')
+                        )
+                    ),
+
+                    h('div', { className: 'mb-6' },
+                        h('div', { className: 'flex justify-between items-center mb-3' },
+                            h('h3', { className: 'font-bold' }, 'Giocatori Disponibili'),
+                            h('span', { className: 'text-sm text-gray-600' }, 
+                                `${selectedPlayers.length} / ${allPlayers.length} selezionati`
+                            )
+                        ),
+                        
+                        h('div', { className: 'space-y-2' },
+                            allPlayers.map(player => {
+                                const isSelected = selectedPlayers.find(p => p.id === player.id);
+                                
+                                return h('div', {
+                                    key: player.id,
+                                    className: `p-3 rounded-lg border-2 transition cursor-pointer ${
+                                        isSelected ? 'border-green-500 bg-green-50' : 'border-gray-200 hover:border-green-300'
+                                    }`
+                                },
+                                    h('div', { className: 'flex items-center justify-between' },
+                                        h('div', {
+                                            className: 'flex items-center space-x-3 flex-1',
+                                            onClick: () => togglePlayer(player)
+                                        },
+                                            h('div', {
+                                                className: `w-5 h-5 rounded border-2 flex items-center justify-center ${
+                                                    isSelected ? 'bg-green-500 border-green-500' : 'border-gray-300'
+                                                }`
+                                            }, isSelected && h('span', { className: 'text-white text-xs' }, '✓')),
+                                            h('div', null,
+                                                h('p', { className: 'font-semibold' }, player.name),
+                                                h('p', { className: 'text-xs text-gray-500' }, 
+                                                    player.type === 'guest' ? 'Ospite' : 'Membro'
+                                                )
+                                            )
+                                        ),
+                                        
+                                        isSelected && h('div', { className: 'flex items-center space-x-2' },
+                                            h('label', { className: 'text-sm font-medium' }, 'Crediti:'),
+                                            h('input', {
+                                                type: 'number',
+                                                value: credits[player.id] || 10,
+                                                onChange: (e) => updateCredits(player.id, e.target.value),
+                                                className: 'w-16 px-2 py-1 border rounded text-center',
+                                                min: 0,
+                                                max: 20,
+                                                onClick: (e) => e.stopPropagation()
+                                            })
+                                        )
+                                    )
+                                );
+                            })
+                        )
+                    ),
+
+                    selectedPlayers.length >= 3 && h('button', {
+                        onClick: saveAndOpenFormations,
+                        disabled: loading,
+                        className: 'w-full bg-green-600 text-white py-3 rounded-lg font-semibold active:scale-95 disabled:opacity-50'
+                    }, loading ? 'Salvataggio...' : '✅ Apri Formazioni')
+                )
+            );
+        }
+
+        // FORMATION PHASE - Complete implementation
+        function FormationPhase({ matchday, user, league, members, guests, onBack, onRefresh }) {
+            const [selectedPlayers, setSelectedPlayers] = useState([]);
+            const [captain, setCaptain] = useState(null);
+            const [loading, setLoading] = useState(false);
+
+            const availablePlayers = (matchday.available_players || []).map(p => {
+                const isGuest = p.type === 'guest';
+                const playerData = isGuest 
+                    ? guests.find(g => g.id === p.id)
+                    : members.find(m => m.user_id === p.id);
+                
+                return {
+                    id: p.id,
+                    name: isGuest ? playerData?.name : playerData?.profile?.name,
+                    credits: p.credits,
+                    type: p.type
+                };
+            }).filter(p => p.name);
+
+            const togglePlayer = (player) => {
+                const exists = selectedPlayers.find(p => p.id === player.id);
+                
+                if (exists) {
+                    setSelectedPlayers(selectedPlayers.filter(p => p.id !== player.id));
+                    if (captain === player.id) setCaptain(null);
+                } else {
+                    if (selectedPlayers.length >= 3) {
+                        alert('Puoi selezionare massimo 3 giocatori!');
+                        return;
+                    }
+                    setSelectedPlayers([...selectedPlayers, player]);
+                }
+            };
+
+            const totalCredits = selectedPlayers.reduce((sum, p) => sum + p.credits, 0);
+            const canSubmit = selectedPlayers.length === 3 && captain && totalCredits <= 10;
+
+            const submitFormation = async () => {
+                if (!canSubmit) return;
+
+                setLoading(true);
+                try {
+                    const formations = matchday.formations || {};
+                    formations[user.id] = {
+                        players: selectedPlayers.map(p => p.id),
+                        captain: captain,
+                        totalCredits: totalCredits
+                    };
+
+                    const { error } = await supabase
+                        .from('matchdays')
+                        .update({ formations })
+                        .eq('id', matchday.id);
+
+                    if (error) throw error;
+
+                    alert('✅ Formazione confermata!');
+                    onRefresh();
+                } catch (err) {
+                    alert('Errore: ' + err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return h('div', null,
+                h('button', {
+                    onClick: onBack,
+                    className: 'mb-4 text-green-600 font-semibold text-sm'
+                }, '← Torna alle giornate'),
+                
+                h('div', { className: 'bg-white rounded-xl p-6 mb-4' },
+                    h('h2', { className: 'text-2xl font-bold mb-2' }, '✏️ Crea la tua Formazione'),
+                    h('p', { className: 'text-gray-600 text-sm mb-4' }, formatDate(matchday.date)),
+                    
+                    h('div', { className: 'bg-blue-50 p-4 rounded-lg mb-6 text-sm text-blue-800' },
+                        h('p', { className: 'font-bold mb-1' }, '📋 Regole:'),
+                        h('ul', { className: 'list-disc list-inside space-y-1' },
+                            h('li', null, 'Seleziona esattamente 3 giocatori'),
+                            h('li', null, 'Nomina 1 capitano (punteggio x1.5)'),
+                            h('li', null, 'Totale crediti massimo: 10')
+                        )
+                    ),
+
+                    h('div', { className: 'flex justify-between items-center mb-6 p-4 bg-gray-50 rounded-lg' },
+                        h('div', null,
+                            h('p', { className: 'text-sm text-gray-600' }, 'Giocatori selezionati'),
+                            h('p', { className: 'text-2xl font-bold' }, `${selectedPlayers.length} / 3`)
+                        ),
+                        h('div', { className: 'text-right' },
+                            h('p', { className: 'text-sm text-gray-600' }, 'Crediti usati'),
+                            h('p', {
+                                className: `text-2xl font-bold ${totalCredits > 10 ? 'text-red-600' : 'text-green-600'}`
+                            }, `${totalCredits} / 10`)
+                        )
+                    ),
+
+                    selectedPlayers.length > 0 && h('div', { className: 'mb-6' },
+                        h('h3', { className: 'font-bold mb-3' }, 'La tua squadra:'),
+                        h('div', { className: 'space-y-2' },
+                            selectedPlayers.map(p =>
+                                h('div', {
+                                    key: p.id,
+                                    className: `p-3 rounded-lg border-2 ${
+                                        captain === p.id ? 'border-yellow-400 bg-yellow-50' : 'border-green-500 bg-green-50'
+                                    }`
+                                },
+                                    h('div', { className: 'flex justify-between items-center' },
+                                        h('div', null,
+                                            h('p', { className: 'font-semibold' }, p.name),
+                                            captain === p.id && h('span', { className: 'captain-badge ml-2' }, '⭐ Capitano')
+                                        ),
+                                        h('div', { className: 'flex items-center space-x-2' },
+                                            h('span', { className: 'text-sm font-bold' }, `${p.credits} crediti`),
+                                            !captain && h('button', {
+                                                onClick: () => setCaptain(p.id),
+                                                className: 'text-xs bg-yellow-400 text-yellow-900 px-2 py-1 rounded font-bold active:scale-95'
+                                            }, 'Capitano'),
+                                            h('button', {
+                                                onClick: () => togglePlayer(p),
+                                                className: 'text-xs bg-red-500 text-white px-2 py-1 rounded active:scale-95'
+                                            }, '✕')
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    ),
+
+                    h('div', { className: 'mb-6' },
+                        h('h3', { className: 'font-bold mb-3' }, 'Giocatori disponibili:'),
+                        h('div', { className: 'space-y-2 max-h-96 overflow-y-auto' },
+                            availablePlayers.map(player => {
+                                const isSelected = selectedPlayers.find(p => p.id === player.id);
+                                
+                                return h('div', {
+                                    key: player.id,
+                                    onClick: () => !isSelected && togglePlayer(player),
+                                    className: `p-4 rounded-lg border-2 transition ${
+                                        isSelected 
+                                            ? 'border-gray-300 bg-gray-100 opacity-50' 
+                                            : 'border-gray-200 hover:border-green-500 cursor-pointer active:scale-98'
+                                    }`
+                                },
+                                    h('div', { className: 'flex justify-between items-center' },
+                                        h('div', null,
+                                            h('p', { className: 'font-semibold' }, player.name),
+                                            h('p', { className: 'text-xs text-gray-500' }, 
+                                                player.type === 'guest' ? 'Ospite' : 'Membro'
+                                            )
+                                        ),
+                                        h('div', { className: 'text-right' },
+                                            h('p', { className: 'text-lg font-bold text-green-600' }, player.credits),
+                                            h('p', { className: 'text-xs text-gray-500' }, 'crediti')
+                                        )
+                                    ),
+                                    isSelected && h('p', { className: 'text-xs text-gray-500 mt-2' }, '✓ Selezionato')
+                                );
+                            })
+                        )
+                    ),
+
+                    h('button', {
+                        onClick: submitFormation,
+                        disabled: !canSubmit || loading,
+                        className: `w-full py-4 rounded-lg font-bold text-lg active:scale-95 transition ${
+                            canSubmit 
+                                ? 'bg-green-600 text-white' 
+                                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                        }`
+                    }, loading ? 'Salvataggio...' : canSubmit ? '✅ Conferma Formazione' : '⚠️ Completa la formazione')
+                )
+            );
+        }
+
+        // PLAYING PHASE (Admin inserisce statistiche)
+        function PlayingPhase({ matchday, league, members, guests, onBack, onRefresh }) {
+            const [stats, setStats] = useState(matchday.stats || {});
+            const [loading, setLoading] = useState(false);
+
+            const availablePlayers = (matchday.available_players || []).map(p => {
+                const isGuest = p.type === 'guest';
+                const playerData = isGuest 
+                    ? guests.find(g => g.id === p.id)
+                    : members.find(m => m.user_id === p.id);
+                
+                return {
+                    id: p.id,
+                    name: isGuest ? playerData?.name : playerData?.profile?.name,
+                    type: p.type
+                };
+            }).filter(p => p.name);
+
+            const updateStat = (playerId, stat, value) => {
+                const newStats = { ...stats };
+                if (!newStats[playerId]) newStats[playerId] = {};
+                newStats[playerId][stat] = Math.max(0, parseInt(value) || 0);
+                setStats(newStats);
+            };
+
+            const saveAndOpenVoting = async () => {
+                setLoading(true);
+                try {
+                    const { error } = await supabase
+                        .from('matchdays')
+                        .update({
+                            stats: stats,
+                            status: 'voting'
+                        })
+                        .eq('id', matchday.id);
+
+                    if (error) throw error;
+
+                    alert('✅ Statistiche salvate! Votazione MVP aperta.');
+                    onRefresh();
+                } catch (err) {
+                    alert('Errore: ' + err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return h('div', null,
+                h('button', {
+                    onClick: onBack,
+                    className: 'mb-4 text-green-600 font-semibold text-sm'
+                }, '← Torna alle giornate'),
+                
+                h('div', { className: 'bg-white rounded-xl p-6 mb-4' },
+                    h('h2', { className: 'text-2xl font-bold mb-2' }, '⚽ Statistiche Partita'),
+                    h('p', { className: 'text-gray-600 text-sm mb-4' }, formatDate(matchday.date)),
+                    
+                    h('div', { className: 'bg-blue-50 p-4 rounded-lg mb-6 text-sm text-blue-800' },
+                        h('p', { className: 'font-bold mb-1' }, '📊 Punteggi:'),
+                        h('ul', { className: 'list-disc list-inside space-y-1' },
+                            h('li', null, 'Gol: +3 punti'),
+                            h('li', null, 'Assist: +2 punti'),
+                            h('li', null, 'Ritardo: -1 punto'),
+                            h('li', null, 'Autogol: -3 punti')
+                        )
+                    ),
+
+                    h('div', { className: 'space-y-4 mb-6' },
+                        availablePlayers.map(player => {
+                            const playerStats = stats[player.id] || {};
+                            
+                            return h('div', {
+                                key: player.id,
+                                className: 'p-4 bg-gray-50 rounded-lg'
+                            },
+                                h('h3', { className: 'font-bold mb-3' }, player.name),
+                                h('div', { className: 'grid grid-cols-2 gap-3' },
+                                    ['goals', 'assists', 'delays', 'ownGoals'].map(stat => {
+                                        const labels = {
+                                            goals: '⚽ Gol',
+                                            assists: '🎯 Assist',
+                                            delays: '⏰ Ritardi',
+                                            ownGoals: '🔴 Autogol'
+                                        };
+                                        
+                                        return h('div', { key: stat },
+                                            h('label', { className: 'block text-xs font-medium mb-1' }, labels[stat]),
+                                            h('input', {
+                                                type: 'number',
+                                                value: playerStats[stat] || 0,
+                                                onChange: (e) => updateStat(player.id, stat, e.target.value),
+                                                className: 'w-full px-3 py-2 border rounded-lg text-center',
+                                                min: 0
+                                            })
+                                        );
+                                    })
+                                )
+                            );
+                        })
+                    ),
+
+                    h('button', {
+                        onClick: saveAndOpenVoting,
+                        disabled: loading,
+                        className: 'w-full bg-green-600 text-white py-4 rounded-lg font-bold text-lg active:scale-95 disabled:opacity-50'
+                    }, loading ? 'Salvataggio...' : '✅ Salva e Apri Votazione MVP')
+                )
+            );
+        }
+
+        // VOTING PHASE (Tutti votano MVP)
+        function VotingPhase({ matchday, user, members, guests, onBack, onRefresh }) {
+            const [selectedMVP, setSelectedMVP] = useState(null);
+            const [loading, setLoading] = useState(false);
+
+            const availablePlayers = (matchday.available_players || []).map(p => {
+                const isGuest = p.type === 'guest';
+                const playerData = isGuest 
+                    ? guests.find(g => g.id === p.id)
+                    : members.find(m => m.user_id === p.id);
+                
+                return {
+                    id: p.id,
+                    name: isGuest ? playerData?.name : playerData?.profile?.name,
+                    type: p.type
+                };
+            }).filter(p => p.name && p.id !== user.id); // Non puoi votare te stesso
+
+            const submitVote = async () => {
+                if (!selectedMVP) return;
+
+                setLoading(true);
+                try {
+                    const votes = matchday.mvp_votes || {};
+                    votes[user.id] = selectedMVP;
+
+                    const { error } = await supabase
+                        .from('matchdays')
+                        .update({ mvp_votes: votes })
+                        .eq('id', matchday.id);
+
+                    if (error) throw error;
+
+                    alert('✅ Voto registrato!');
+                    onRefresh();
+                } catch (err) {
+                    alert('Errore: ' + err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return h('div', null,
+                h('button', {
+                    onClick: onBack,
+                    className: 'mb-4 text-green-600 font-semibold text-sm'
+                }, '← Torna alle giornate'),
+                
+                h('div', { className: 'bg-white rounded-xl p-6 mb-4' },
+                    h('h2', { className: 'text-2xl font-bold mb-2' }, '🗳️ Vota l\'MVP'),
+                    h('p', { className: 'text-gray-600 text-sm mb-4' }, formatDate(matchday.date)),
+                    
+                    h('div', { className: 'bg-purple-50 p-4 rounded-lg mb-6 text-sm text-purple-800' },
+                        h('p', { className: 'font-bold mb-1' }, '🏆 MVP Bonus: +5 punti'),
+                        h('p', null, 'Vota il miglior giocatore della partita. Non puoi votare te stesso!')
+                    ),
+
+                    h('div', { className: 'space-y-2 mb-6' },
+                        availablePlayers.map(player =>
+                            h('div', {
+                                key: player.id,
+                                onClick: () => setSelectedMVP(player.id),
+                                className: `p-4 rounded-lg border-2 cursor-pointer transition ${
+                                    selectedMVP === player.id
+                                        ? 'border-purple-500 bg-purple-50'
+                                        : 'border-gray-200 hover:border-purple-300'
+                                }`
+                            },
+                                h('div', { className: 'flex items-center justify-between' },
+                                    h('div', { className: 'flex items-center space-x-3' },
+                                        h('div', {
+                                            className: `w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                                                selectedMVP === player.id ? 'bg-purple-500 border-purple-500' : 'border-gray-300'
+                                            }`
+                                        }, selectedMVP === player.id && h('span', { className: 'text-white text-xs' }, '✓')),
+                                        h('p', { className: 'font-bold' }, player.name)
+                                    ),
+                                    selectedMVP === player.id && h('span', { className: 'text-2xl' }, '🏆')
+                                )
+                            )
+                        )
+                    ),
+
+                    h('button', {
+                        onClick: submitVote,
+                        disabled: !selectedMVP || loading,
+                        className: `w-full py-4 rounded-lg font-bold text-lg active:scale-95 transition ${
+                            selectedMVP
+                                ? 'bg-purple-600 text-white'
+                                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                        }`
+                    }, loading ? 'Invio...' : selectedMVP ? '✅ Conferma Voto' : '⚠️ Seleziona un giocatore')
+                )
+            );
+        }
+
+        // COMPLETED PHASE (Mostra risultati)
+        function CompletedPhase({ matchday, user, members, guests, onBack }) {
+            const scores = matchday.scores || {};
+            const rankings = Object.entries(scores)
+                .map(([uid, score]) => ({
+                    uid,
+                    member: members.find(m => m.user_id === uid),
+                    score
+                }))
+                .sort((a, b) => b.score - a.score);
+
+            return h('div', null,
+                h('button', {
+                    onClick: onBack,
+                    className: 'mb-4 text-green-600 font-semibold text-sm'
+                }, '← Torna alle giornate'),
+                
+                h('div', { className: 'bg-white rounded-xl p-6 mb-4' },
+                    h('h2', { className: 'text-2xl font-bold mb-2' }, '🏆 Risultati Finali'),
+                    h('p', { className: 'text-gray-600 text-sm mb-6' }, formatDate(matchday.date)),
+                    
+                    h('div', { className: 'space-y-2' },
+                        rankings.map((r, i) =>
+                            h('div', {
+                                key: r.uid,
+                                className: `p-4 rounded-lg ${
+                                    r.uid === user.id ? 'bg-green-50 border-2 border-green-500' :
+                                    i === 0 ? 'bg-yellow-50' :
+                                    'bg-gray-50'
+                                }`
+                            },
+                                h('div', { className: 'flex justify-between items-center' },
+                                    h('div', { className: 'flex items-center space-x-3' },
+                                        h('span', {
+                                            className: `text-2xl font-bold ${
+                                                i === 0 ? 'text-yellow-500' :
+                                                i === 1 ? 'text-gray-500' :
+                                                i === 2 ? 'text-orange-500' : 'text-gray-400'
+                                            }`
+                                        }, '#', i + 1),
+                                        h('div', null,
+                                            h('p', { className: 'font-bold' }, r.member?.profile?.name || 'Utente'),
+                                            r.uid === user.id && h('p', { className: 'text-xs text-green-600 font-medium' }, 'Tu')
+                                        )
+                                    ),
+                                    h('span', { className: 'text-2xl font-bold text-green-600' }, r.score.toFixed(1))
+                                )
+                            )
+                        )
+                    )
+                )
+            );
+        }
+
+        // RANKINGS TAB
+        function RankingsTab({ matchdays, members }) {
+            const completed = matchdays.filter(m => m.status === 'completed');
+            
+            if (completed.length === 0) {
+                return h('div', { className: 'bg-white rounded-xl p-12 text-center' },
+                    h('div', { className: 'text-6xl mb-4' }, '🏆'),
+                    h('p', { className: 'text-gray-500' }, 'Nessuna classifica disponibile'),
+                    h('p', { className: 'text-sm text-gray-400 mt-2' }, 'Completa almeno una giornata per vedere la classifica')
+                );
+            }
+
+            const totals = {};
+            completed.forEach(m => {
+                Object.entries(m.scores || {}).forEach(([uid, score]) => {
+                    totals[uid] = (totals[uid] || 0) + score;
+                });
+            });
+
+            const rankings = Object.entries(totals)
+                .map(([uid, score]) => ({
+                    uid,
+                    member: members.find(m => m.user_id === uid),
+                    score
+                }))
+                .sort((a, b) => b.score - a.score);
+
+            return h('div', null,
+                h('h2', { className: 'text-xl font-bold mb-4' }, '🏆 Classifica Generale'),
+                h('div', { className: 'bg-white rounded-xl p-4' },
+                    h('div', { className: 'space-y-2' },
+                        rankings.map((r, i) =>
+                            h('div', {
+                                key: r.uid,
+                                className: `flex justify-between items-center p-3 rounded-lg ${
+                                    i === 0 ? 'bg-yellow-50 border-2 border-yellow-400' :
+                                    i === 1 ? 'bg-gray-100' :
+                                    i === 2 ? 'bg-orange-50' : 'bg-gray-50'
+                                }`
+                            },
+                                h('div', { className: 'flex items-center space-x-3' },
+                                    h('span', {
+                                        className: `text-2xl font-bold ${
+                                            i === 0 ? 'text-yellow-500' :
+                                            i === 1 ? 'text-gray-500' :
+                                            i === 2 ? 'text-orange-500' : 'text-gray-400'
+                                        }`
+                                    }, '#', i + 1),
+                                    h('span', { className: 'font-bold text-sm' }, r.member?.profile?.name || 'Utente')
+                                ),
+                                h('span', { className: 'text-xl font-bold text-green-600' }, r.score.toFixed(1))
+                            )
+                        )
+                    )
+                ),
+                h('div', { className: 'mt-4 bg-blue-50 p-4 rounded-xl text-sm text-blue-800' },
+                    h('strong', null, 'Giornate completate: '), completed.length
+                )
+            );
+        }
+
+        // START APP
+        ReactDOM.createRoot(document.getElementById('app')).render(h(App));
+    </script>
+</body>
+</html>
